@@ -25,6 +25,11 @@ The saved state is written to disk *before* anything is turned off, so a crash o
 - [ ] Permission setup through Shizuku, without a computer
 - [ ] Rust command-line helper that reconnects wireless debugging
 
+## Git
+- `main` always builds and passes its tests.
+- Each feature gets a `feature/...` branch, merged when it works.
+- Commits are small and say what changed.
+
 ## Decisions
 - **Kotlin and Jetpack Compose**, because almost everything here is an Android system API.
 - **SharedPreferences instead of DataStore.** We need a small, synchronous save that finishes before settings change.
