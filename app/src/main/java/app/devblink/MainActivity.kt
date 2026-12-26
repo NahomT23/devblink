@@ -45,6 +45,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -102,7 +103,7 @@ private fun MainScreen() {
     val lifecycle = LocalLifecycleOwner.current
     var status by remember { mutableStateOf(app.status()) }
     var mode by remember { mutableStateOf(app.preferences.mode) }
-    var seconds by remember { mutableStateOf(app.preferences.seconds) }
+    var seconds by remember { mutableIntStateOf(app.preferences.seconds) }
     var failed by remember { mutableStateOf(false) }
 
     // Settings can change from the tile, the timer or adb, so keep checking while visible.
