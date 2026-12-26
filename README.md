@@ -23,15 +23,21 @@ Connect your phone with USB debugging on, then install it:
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Allow it to change developer settings. You only need to do this once, unless you uninstall the app:
+## Set up
+
+DevBlink needs one permission, `WRITE_SECURE_SETTINGS`, to change developer settings. Android has no pop-up for it, so the app walks you through one of two ways. You only do this once, unless you uninstall DevBlink.
+
+**On the phone, with [Shizuku](https://shizuku.rikka.app/):** install Shizuku and start it, then tap **Grant with Shizuku** in DevBlink and allow it. You can remove Shizuku afterwards.
+
+**With a computer:**
 
 ```bash
 adb shell pm grant app.devblink android.permission.WRITE_SECURE_SETTINGS
 ```
 
-Open DevBlink and tap **Add the Quick Settings tile**. On Android 11 and 12, add it from the panel's edit screen instead.
+Some phones, such as Xiaomi's, may block this until you also turn on "USB debugging (Security settings)" in developer options.
 
-Some phones, such as Xiaomi's, may block the last command until you also turn on "USB debugging (Security settings)" in developer options.
+Then tap **Add the tile**. On Android 11 and 12, add it from the panel's edit screen instead.
 
 ## Which mode?
 
@@ -40,7 +46,7 @@ Some phones, such as Xiaomi's, may block the last command until you also turn on
 | **Light** | Developer options only | Stays connected |
 | **Full** | USB and wireless debugging too | Drops, then comes back after the restore |
 
-Start with Light. Use Full if your bank still complains.
+Start with Light. Under **Options**, switch to Full if your bank still complains.
 
 **Using wireless debugging with Full mode?** Tick **Always allow on this network** when Android asks. Otherwise it asks again on every restore. The port can change, so your computer may need to reconnect.
 
@@ -58,7 +64,11 @@ DevBlink saves which settings are on *before* turning anything off, and deletes 
 | `RestoreService.kt` | Timer and countdown notification |
 | `BlinkTileService.kt` | Quick Settings tile |
 | `Receivers.kt` | Restart recovery and "Restore now" |
-| `MainActivity.kt` | Main screen |
+| `MainActivity.kt` | Shows setup or the main screen, and keeps them up to date |
+| `SetupScreen.kt` | First-run permission setup |
+| `MainScreen.kt` | Big switch and options |
+| `ShizukuSetup.kt` | Asks Shizuku for the permission |
+| `GrantService.kt` | Small helper Shizuku runs to grant it, and nothing else |
 
 ## Develop
 
