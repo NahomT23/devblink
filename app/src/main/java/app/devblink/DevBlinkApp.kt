@@ -14,6 +14,7 @@ import android.util.Log
 class DevBlinkApp : Application() {
     val settings by lazy { SystemDevSettings(this) }
     val preferences by lazy { Preferences(this) }
+    val shizuku by lazy { ShizukuSetup(this) }
     val controller by lazy {
         BlinkController(settings, PrefsSessionStore(this), SystemClock::elapsedRealtime)
     }
@@ -49,6 +50,13 @@ class DevBlinkApp : Application() {
         if (result != RestoreResult.FAILED) getSystemService(AlarmManager::class.java).cancel(restoreIntent())
         RestoreService.stopIfRunning()
         return result
+    }
+
+    /** Ends the current session, or just turns developer options on if there isn't one. */
+    fun turnOn(): Boolean = when (restore()) {
+        RestoreResult.RESTORED -> true
+        RestoreResult.NOTHING_TO_RESTORE -> settings.set(DevSetting.DEVELOPER_OPTIONS, true)
+        RestoreResult.FAILED -> false
     }
 
     private fun setBackupAlarm(deadline: Long) {

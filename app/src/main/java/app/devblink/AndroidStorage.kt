@@ -63,4 +63,12 @@ class Preferences(context: Context) {
     var seconds: Int
         get() = prefs.getInt("seconds", 180)
         set(value) = prefs.edit { putInt("seconds", value) }
+
+    var tileAdded: Boolean
+        get() = prefs.getBoolean("tileAdded", false)
+        set(value) = prefs.edit { putBoolean("tileAdded", value) }
+
+    var setupDismissed: Boolean
+        get() = prefs.getBoolean("setupDismissed", false)
+        set(value) = prefs.edit { putBoolean("setupDismissed", value) }
 }
