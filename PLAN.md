@@ -3,7 +3,7 @@
 **Goal:** turn Android's developer options on or off in one tap, without losing the current adb session.
 
 ## How it works
-The tile and the switch in the app both flip one system setting, `development_settings_enabled`. USB and wireless debugging are separate settings that DevBlink never changes.
+The tile and the switch in the app both flip `development_settings_enabled`. USB and wireless debugging are separate settings. DevBlink changes them only if the user ticks them.
 
 ## History
 - **1.0** hid developer options and restored them on a timer, with Light and Full modes.
@@ -11,10 +11,11 @@ The tile and the switch in the app both flip one system setting, `development_se
 - **1.2** removed the timer, modes, notification and restart recovery. A plain on/off toggle is what was needed.
 - **1.3** added the "Add to dropdown" button.
 - **1.4** adds the tile automatically the first time, and keeps the button.
+- **1.5** can switch USB and wireless debugging together with developer options.
 
 ## Decisions
 - **Kotlin and Jetpack Compose**, because almost everything here is an Android system API.
-- **Never touch debugging**, because that ends the adb session.
+- **Leave debugging on when turning off**, unless the user asks, because turning it off ends the adb session.
 - **Turning developer options on needs an unlocked phone.** Turning them off doesn't.
 - **Adding the tile:** Android 13 and up use the system pop-up. Older versions have none, so DevBlink edits the tile list directly and checks that the change stayed.
 - **The tile is added automatically only once**, so removing it is respected.
