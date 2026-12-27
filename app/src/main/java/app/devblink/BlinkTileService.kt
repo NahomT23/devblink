@@ -10,63 +10,42 @@ import android.os.Looper
 import android.provider.Settings
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import android.text.format.DateFormat
-import java.util.Date
 
+/** Tap to turn developer options off, tap again to turn them on. */
 class BlinkTileService : TileService() {
+    private val developerMode by lazy { DeveloperMode(this) }
     private val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
         override fun onChange(selfChange: Boolean) = refresh()
     }
 
-    override fun onTileAdded() {
-        devBlink.preferences.tileAdded = true
-    }
-
-    override fun onTileRemoved() {
-        devBlink.preferences.tileAdded = false
-    }
-
     override fun onStartListening() {
-        contentResolver.registerContentObserver(
-            Settings.Global.getUriFor(Settings.Global.DEVELOPMENT_SETTINGS_ENABLED), false, observer,
-        )
+        contentResolver.registerContentObserver(Settings.Global.getUriFor(DeveloperMode.KEY), false, observer)
         refresh()
     }
 
     override fun onStopListening() = contentResolver.unregisterContentObserver(observer)
 
     override fun onClick() {
-        val app = devBlink
         when {
-            !app.hasPermission -> openApp()
-            app.controller.session == null && app.settings.isOn(DevSetting.DEVELOPER_OPTIONS) -> {
-                if (app.hide() == HideResult.FAILED) openApp()
-                refresh()
-            }
-            // Turning developer mode on needs an unlocked phone.
-            isLocked -> unlockAndRun(::turnOn)
-            else -> turnOn()
+            !developerMode.hasPermission -> openApp()
+            developerMode.isOn -> set(false)
+            // Turning developer options on needs an unlocked phone.
+            isLocked -> unlockAndRun { set(true) }
+            else -> set(true)
         }
     }
 
-    private fun turnOn() {
-        devBlink.turnOn()
+    private fun set(on: Boolean) {
+        if (!developerMode.set(on)) openApp()
         refresh()
     }
 
     private fun refresh() {
         val tile = qsTile ?: return
-        val app = devBlink
-        val session = app.controller.session
-        val on = app.settings.isOn(DevSetting.DEVELOPER_OPTIONS)
-        tile.state = if (on && session == null) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        tile.state = if (developerMode.isOn) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.subtitle = when {
-            !app.hasPermission -> "Tap to set up"
-            session != null -> {
-                val back = Date(System.currentTimeMillis() + app.controller.remaining(session))
-                "Back at ${DateFormat.getTimeFormat(this).format(back)}"
-            }
-            on -> "On"
+            !developerMode.hasPermission -> "Tap to set up"
+            developerMode.isOn -> "On"
             else -> "Off"
         }
         tile.updateTile()
