@@ -18,6 +18,14 @@ class BlinkTileService : TileService() {
         override fun onChange(selfChange: Boolean) = refresh()
     }
 
+    override fun onTileAdded() {
+        devBlink.preferences.tileAdded = true
+    }
+
+    override fun onTileRemoved() {
+        devBlink.preferences.tileAdded = false
+    }
+
     override fun onStartListening() {
         contentResolver.registerContentObserver(
             Settings.Global.getUriFor(Settings.Global.DEVELOPMENT_SETTINGS_ENABLED), false, observer,
@@ -42,10 +50,7 @@ class BlinkTileService : TileService() {
     }
 
     private fun turnOn() {
-        val app = devBlink
-        if (app.restore() == RestoreResult.NOTHING_TO_RESTORE) {
-            app.settings.set(DevSetting.DEVELOPER_OPTIONS, true)
-        }
+        devBlink.turnOn()
         refresh()
     }
 

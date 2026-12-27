@@ -22,7 +22,8 @@ The saved state is written to disk *before* anything is turned off, so a crash o
 ## Version 2
 - [ ] Bank list: a mode per app, launched from DevBlink or a home screen shortcut
 - [ ] Restore as soon as you leave the bank (needs usage access)
-- [ ] Permission setup through Shizuku, without a computer
+- [x] Permission setup through Shizuku, without a computer
+- [x] One big switch, with mode and timer under Options
 - [ ] Rust command-line helper that reconnects wireless debugging
 
 ## Git
@@ -34,4 +35,5 @@ The saved state is written to disk *before* anything is turned off, so a crash o
 - **Kotlin and Jetpack Compose**, because almost everything here is an Android system API.
 - **SharedPreferences instead of DataStore.** We need a small, synchronous save that finishes before settings change.
 - **No accessibility service** (some banks flag them) and **no internet permission**.
+- **Shizuku runs one fixed command** (`pm grant` for DevBlink's own permission) and stops. It isn't needed after setup.
 - **Android 11 (API 30) and up**, where wireless debugging was introduced.
