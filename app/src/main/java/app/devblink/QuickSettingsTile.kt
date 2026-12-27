@@ -9,11 +9,21 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.util.Log
+import androidx.core.content.edit
 
 /** Puts DevBlink's tile in the Quick Settings dropdown. */
 class QuickSettingsTile(private val context: Context) {
     private val component = ComponentName(context, BlinkTileService::class.java)
     private val spec = "custom(${component.flattenToShortString()})"
+
+    private val prefs = context.getSharedPreferences("tile", Context.MODE_PRIVATE)
+
+    /** Adds the tile the first time only, so it doesn't come back after the user removes it. */
+    fun addOnce(onResult: (Boolean) -> Unit) {
+        if (prefs.getBoolean("offered", false)) return
+        prefs.edit { putBoolean("offered", true) }
+        add(onResult)
+    }
 
     /** Calls [onResult] with whether the tile is now in the dropdown. */
     fun add(onResult: (Boolean) -> Unit) {
