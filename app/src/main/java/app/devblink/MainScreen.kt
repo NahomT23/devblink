@@ -1,12 +1,14 @@
 package app.devblink
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -26,7 +28,13 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.withResumed
 
 @Composable
-fun MainScreen(on: Boolean, failed: Boolean, onToggle: (Boolean) -> Unit) {
+fun MainScreen(
+    on: Boolean,
+    failed: Boolean,
+    together: Together,
+    onToggle: (Boolean) -> Unit,
+    onTogetherChange: (Together) -> Unit,
+) {
     Card(Modifier.fillMaxWidth()) {
         Row(
             Modifier
@@ -41,7 +49,49 @@ fun MainScreen(on: Boolean, failed: Boolean, onToggle: (Boolean) -> Unit) {
     }
     if (failed) Text("Android refused the change. Try again.", color = MaterialTheme.colorScheme.error)
     AddTileButton()
-    Text("USB and wireless debugging stay as they are, so your session keeps running.")
+    TogetherOptions(together, onTogetherChange)
+}
+
+@Composable
+private fun TogetherOptions(together: Together, onChange: (Together) -> Unit) {
+    Column {
+        Text("Turn on together", style = MaterialTheme.typography.titleMedium)
+        OptionRow("USB debugging", null, together.usb) { onChange(together.copy(usb = it)) }
+        OptionRow("Wireless debugging", "Android may ask you to allow your Wi-Fi network.", together.wireless) {
+            onChange(together.copy(wireless = it))
+        }
+        if (together.any) {
+            OptionRow(
+                "Turn these off too",
+                "Ends your adb session. Only needed if your bank checks for debugging.",
+                together.turnOffToo,
+            ) { onChange(together.copy(turnOffToo = it)) }
+        }
+    }
+}
+
+@Composable
+private fun OptionRow(title: String, detail: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .toggleable(checked, role = Role.Checkbox, onValueChange = onChange)
+            .padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Checkbox(checked, onCheckedChange = null)
+        Column {
+            Text(title)
+            if (detail != null) {
+                Text(
+                    detail,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
 }
 
 @Composable

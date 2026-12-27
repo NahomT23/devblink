@@ -2,13 +2,19 @@
 
 A one-tap switch for Android's developer options, right in Quick Settings next to airplane mode.
 
-Some banking apps refuse to open while developer options are on. Tap once to turn them off, open your bank, and tap again to turn them back on. **USB and wireless debugging aren't touched, so your adb session stays connected.**
+Some banking apps refuse to open while developer options are on. Tap once to turn them off, open your bank, and tap again to turn them back on. **Your adb session stays connected**, because turning developer options off leaves USB and wireless debugging alone unless you choose otherwise.
 
 - One tile and one switch. No timers, modes or background services.
 - No internet permission, accounts or accessibility service.
 - Requires Android 11 or newer.
 
-If your bank also checks whether USB debugging is on, DevBlink won't get past that. Turning debugging off would end your session.
+## Switch debugging too
+
+Under **Turn on together**, tick USB debugging, wireless debugging or both. Turning developer options on then turns those on as well.
+
+Turning developer options off leaves them alone. If your bank also checks for debugging, tick **Turn these off too**. That ends your adb session until you switch back on.
+
+DevBlink can't change Xiaomi's **Install via USB** or **USB debugging (Security settings)**. Those belong to Xiaomi's own software.
 
 ## Install
 
@@ -42,7 +48,7 @@ DevBlink then adds its tile to Quick Settings by itself. On Android 13 and newer
 
 | File | Job |
 |---|---|
-| `DeveloperMode.kt` | Reads and changes the setting |
+| `DeveloperMode.kt` | Reads and changes the settings |
 | `BlinkTileService.kt` | Quick Settings tile |
 | `QuickSettingsTile.kt` | Adds the tile to the dropdown |
 | `MainActivity.kt`, `MainScreen.kt` | App screen with the switch |

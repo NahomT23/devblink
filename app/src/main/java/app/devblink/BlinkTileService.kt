@@ -19,7 +19,7 @@ class BlinkTileService : TileService() {
     }
 
     override fun onStartListening() {
-        contentResolver.registerContentObserver(Settings.Global.getUriFor(DeveloperMode.KEY), false, observer)
+        contentResolver.registerContentObserver(Settings.Global.getUriFor(DevSetting.DEVELOPER_OPTIONS.key), false, observer)
         refresh()
     }
 
