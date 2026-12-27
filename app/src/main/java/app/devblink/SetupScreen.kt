@@ -70,7 +70,15 @@ private fun ShizukuCard(setup: ShizukuSetup, state: ShizukuState) {
                     }
                 },
                 enabled = !working,
-            ) { Text(if (working) "Waiting for Shizuku" else "Grant with Shizuku") }
+            ) {
+                Text(
+                    when {
+                        working -> "Waiting for Shizuku"
+                        result == GrantResult.NO_ANSWER -> "Try again"
+                        else -> "Grant with Shizuku"
+                    },
+                )
+            }
         } else {
             Button({ context.openShizuku(setup) }) {
                 Text(if (state == ShizukuState.NOT_INSTALLED) "Get Shizuku" else "Open Shizuku")
@@ -78,6 +86,7 @@ private fun ShizukuCard(setup: ShizukuSetup, state: ShizukuState) {
         }
         val problem = when (result) {
             GrantResult.DENIED -> "Shizuku didn't allow DevBlink. Try again, or allow it inside Shizuku under authorized apps."
+            GrantResult.NO_ANSWER -> "Shizuku didn't answer. Open Shizuku, check that it's running, then try again."
             GrantResult.FAILED -> "That didn't work. Restart Shizuku and try again, or use a computer."
             GrantResult.GRANTED, null -> null
         }

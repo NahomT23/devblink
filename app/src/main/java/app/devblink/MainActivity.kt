@@ -1,5 +1,7 @@
 package app.devblink
 
+import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -35,8 +37,17 @@ import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
+    /** What Android refused to change on the last try, here or from the tile. */
+    private var failed by mutableStateOf(emptyList<DevSetting>())
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val fromRecents = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        failed = when {
+            savedInstanceState != null -> settingsNamed(savedInstanceState.getStringArray(FAILED))
+            fromRecents -> emptyList()
+            else -> settingsNamed(intent.getStringArrayExtra(FAILED))
+        }
         enableEdgeToEdge()
         setContent {
             val dark = isSystemInDarkTheme()
@@ -46,13 +57,40 @@ class MainActivity : ComponentActivity() {
                 dark -> darkColorScheme()
                 else -> lightColorScheme()
             }
-            MaterialTheme(colorScheme = colors) { Surface(Modifier.fillMaxSize()) { DevBlinkScreen() } }
+            MaterialTheme(colorScheme = colors) {
+                Surface(Modifier.fillMaxSize()) {
+                    DevBlinkScreen(failed, onFailedChange = { failed = it })
+                }
+            }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        failed = settingsNamed(intent.getStringArrayExtra(FAILED))
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putStringArray(FAILED, names(failed))
+    }
+
+    companion object {
+        private const val FAILED = "failed"
+
+        /** Opens the app and explains what couldn't be changed. */
+        fun intent(context: Context, failed: List<DevSetting>): Intent =
+            Intent(context, MainActivity::class.java)
+                .putExtra(FAILED, names(failed))
+
+        private fun names(settings: List<DevSetting>) = settings.map { it.name }.toTypedArray()
+
+        private fun settingsNamed(names: Array<String>?) = DevSetting.entries.filter { it.name in names.orEmpty() }
     }
 }
 
 @Composable
-private fun DevBlinkScreen() {
+private fun DevBlinkScreen(failed: List<DevSetting>, onFailedChange: (List<DevSetting>) -> Unit) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current
     val developerMode = remember { DeveloperMode(context) }
@@ -60,7 +98,7 @@ private fun DevBlinkScreen() {
     var hasPermission by remember { mutableStateOf(developerMode.hasPermission) }
     var on by remember { mutableStateOf(developerMode.isOn) }
     var shizukuState by remember { mutableStateOf(shizuku.state()) }
-    var failed by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf(developerMode.status) }
     var together by remember { mutableStateOf(developerMode.together) }
 
     // These can change from the tile, Settings, Shizuku or adb, so keep checking while visible.
@@ -69,6 +107,7 @@ private fun DevBlinkScreen() {
             while (true) {
                 hasPermission = developerMode.hasPermission
                 on = developerMode.isOn
+                status = developerMode.status
                 if (!hasPermission) shizukuState = shizuku.state()
                 delay(500)
             }
@@ -83,15 +122,17 @@ private fun DevBlinkScreen() {
         if (hasPermission) {
             MainScreen(
                 on = on,
-                failed = failed,
+                status = status,
+                problem = developerMode.problem(failed),
                 together = together,
                 onToggle = {
-                    failed = !developerMode.set(it)
+                    onFailedChange(developerMode.set(it))
                     on = developerMode.isOn
+                    status = developerMode.status
                 },
                 onTogetherChange = {
+                    onFailedChange(developerMode.choose(it))
                     together = it
-                    developerMode.together = it
                 },
             )
         } else {

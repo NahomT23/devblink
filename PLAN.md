@@ -12,6 +12,7 @@ The tile and the switch in the app both flip `development_settings_enabled`. USB
 - **1.3** added the "Add to dropdown" button.
 - **1.4** adds the tile automatically the first time, and keeps the button.
 - **1.5** can switch USB and wireless debugging together with developer options.
+- **1.6** shows when debugging is still on, explains failed changes, and turns back on only what was on before.
 
 ## Decisions
 - **Kotlin and Jetpack Compose**, because almost everything here is an Android system API.
@@ -22,6 +23,7 @@ The tile and the switch in the app both flip `development_settings_enabled`. USB
 - **Shizuku runs one fixed command** (`pm grant` for DevBlink's own permission) and stops. It isn't needed after setup.
 - **No accessibility service, background service or internet permission.**
 - **Android 11 (API 30) and up.**
+- **Signed APKs are published on GitHub Releases.** The key is in `~/.devblink`, never in the project. Losing it means users must uninstall to update.
 
 ## Git
 - `main` always builds.

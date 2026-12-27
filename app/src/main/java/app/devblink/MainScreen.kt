@@ -30,7 +30,8 @@ import androidx.lifecycle.withResumed
 @Composable
 fun MainScreen(
     on: Boolean,
-    failed: Boolean,
+    status: String,
+    problem: String?,
     together: Together,
     onToggle: (Boolean) -> Unit,
     onTogetherChange: (Together) -> Unit,
@@ -43,11 +44,14 @@ fun MainScreen(
             horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Developer options", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
+            Column(Modifier.weight(1f)) {
+                Text("Developer options", style = MaterialTheme.typography.titleLarge)
+                Text(status, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             Switch(on, onCheckedChange = null, Modifier.scale(1.4f).padding(end = 8.dp))
         }
     }
-    if (failed) Text("Android refused the change. Try again.", color = MaterialTheme.colorScheme.error)
+    if (problem != null) Text(problem, color = MaterialTheme.colorScheme.error)
     AddTileButton()
     TogetherOptions(together, onTogetherChange)
 }
@@ -56,6 +60,11 @@ fun MainScreen(
 private fun TogetherOptions(together: Together, onChange: (Together) -> Unit) {
     Column {
         Text("Turn on together", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Ticking one turns it on with developer options. After that, DevBlink only turns back on what was on before.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         OptionRow("USB debugging", null, together.usb) { onChange(together.copy(usb = it)) }
         OptionRow("Wireless debugging", "Android may ask you to allow your Wi-Fi network.", together.wireless) {
             onChange(together.copy(wireless = it))

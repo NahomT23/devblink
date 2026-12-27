@@ -10,13 +10,23 @@ Some banking apps refuse to open while developer options are on. Tap once to tur
 
 ## Switch debugging too
 
-Under **Turn on together**, tick USB debugging, wireless debugging or both. Turning developer options on then turns those on as well.
+Under **Turn on together**, tick USB debugging, wireless debugging or both. They turn on straight away if developer options are on, or the next time you turn them on.
 
-Turning developer options off leaves them alone. If your bank also checks for debugging, tick **Turn these off too**. That ends your adb session until you switch back on.
+After that, DevBlink only turns back on what was on when you switched off.
+
+Turning developer options off leaves them alone, and the tile tells you if debugging is still on. Small tiles only show an icon, so make the tile wide to see this, or open the app. If your bank also checks for debugging, tick **Turn these off too**. That ends your adb session until you switch back on.
 
 DevBlink can't change Xiaomi's **Install via USB** or **USB debugging (Security settings)**. Those belong to Xiaomi's own software.
 
 ## Install
+
+**[Download the latest version](https://github.com/NahomT23/devblink/releases/latest)**
+
+Open that page on your phone, download the APK and open it. Android may ask you to allow installs from your browser. Then follow [Set up](#set-up).
+
+If you already have a DevBlink you built yourself, uninstall it first, because it was signed with a different key.
+
+### Build it yourself
 
 ```bash
 ./gradlew assembleDebug
