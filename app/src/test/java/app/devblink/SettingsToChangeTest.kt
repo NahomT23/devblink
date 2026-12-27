@@ -30,4 +30,12 @@ class SettingsToChangeTest {
 
     @Test fun `turning off too does nothing without a choice`() =
         assertEquals(listOf(DEVELOPER_OPTIONS), settingsToChange(false, Together(turnOffToo = true)))
+
+    @Test fun `turns back on only what was on before`() {
+        assertEquals(listOf(DEVELOPER_OPTIONS, USB_DEBUGGING), settingsToChange(true, both, setOf(USB_DEBUGGING)))
+        assertEquals(listOf(DEVELOPER_OPTIONS), settingsToChange(true, both, emptySet()))
+    }
+
+    @Test fun `never turns on debugging that is not ticked`() =
+        assertEquals(listOf(DEVELOPER_OPTIONS), settingsToChange(true, Together(), setOf(USB_DEBUGGING)))
 }

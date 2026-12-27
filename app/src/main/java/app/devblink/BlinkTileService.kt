@@ -19,7 +19,9 @@ class BlinkTileService : TileService() {
     }
 
     override fun onStartListening() {
-        contentResolver.registerContentObserver(Settings.Global.getUriFor(DevSetting.DEVELOPER_OPTIONS.key), false, observer)
+        DevSetting.entries.forEach {
+            contentResolver.registerContentObserver(Settings.Global.getUriFor(it.key), false, observer)
+        }
         refresh()
     }
 
@@ -36,26 +38,24 @@ class BlinkTileService : TileService() {
     }
 
     private fun set(on: Boolean) {
-        if (!developerMode.set(on)) openApp()
+        val failed = developerMode.set(on)
+        if (failed.isNotEmpty()) openApp(failed)
         refresh()
     }
 
     private fun refresh() {
         val tile = qsTile ?: return
         tile.state = if (developerMode.isOn) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.subtitle = when {
-            !developerMode.hasPermission -> "Tap to set up"
-            developerMode.isOn -> "On"
-            else -> "Off"
-        }
+        tile.subtitle = if (developerMode.hasPermission) developerMode.status else "Tap to set up"
         tile.updateTile()
     }
 
     @SuppressLint("StartActivityAndCollapseDeprecated")
-    private fun openApp() {
-        val intent = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    private fun openApp(failed: List<DevSetting> = emptyList()) {
+        val intent = MainActivity.intent(this, failed).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (Build.VERSION.SDK_INT >= 34) {
-            startActivityAndCollapse(PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE))
+            val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            startActivityAndCollapse(PendingIntent.getActivity(this, 0, intent, flags))
         } else {
             @Suppress("DEPRECATION")
             startActivityAndCollapse(intent)

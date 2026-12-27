@@ -10,13 +10,17 @@ import android.os.RemoteException
 import android.util.Log
 import androidx.core.net.toUri
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withTimeoutOrNull
 import rikka.shizuku.Shizuku
 
 enum class ShizukuState { NOT_INSTALLED, NOT_RUNNING, READY }
-enum class GrantResult { GRANTED, DENIED, FAILED }
+enum class GrantResult { GRANTED, DENIED, NO_ANSWER, FAILED }
+
+private const val ASK_TIMEOUT_MS = 60_000L
+private const val HELPER_TIMEOUT_MS = 15_000L
 
 /** Gets WRITE_SECURE_SETTINGS through the Shizuku app, so no computer is needed. */
 class ShizukuSetup(private val context: Context) {
@@ -34,11 +38,14 @@ class ShizukuSetup(private val context: Context) {
     private fun launchIntent() = context.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
 
     suspend fun grant(): GrantResult = try {
-        when {
-            Shizuku.isPreV11() -> GrantResult.FAILED
-            !askUser() -> GrantResult.DENIED
-            runHelper() -> GrantResult.GRANTED
-            else -> GrantResult.FAILED
+        if (Shizuku.isPreV11()) {
+            GrantResult.FAILED
+        } else {
+            when (askUser()) {
+                true -> runHelper()
+                false -> GrantResult.DENIED
+                null -> GrantResult.NO_ANSWER
+            }
         }
     } catch (e: IllegalStateException) { // Shizuku stopped partway through.
         Log.w("DevBlink", "Shizuku is not available", e)
@@ -48,7 +55,8 @@ class ShizukuSetup(private val context: Context) {
         GrantResult.FAILED
     }
 
-    private suspend fun askUser(): Boolean {
+    /** Null means Shizuku didn't answer in time. */
+    private suspend fun askUser(): Boolean? {
         if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) return true
         if (Shizuku.shouldShowRequestPermissionRationale()) return false // "Don't ask again" was chosen.
 
@@ -59,13 +67,13 @@ class ShizukuSetup(private val context: Context) {
         Shizuku.addRequestPermissionResultListener(listener)
         try {
             Shizuku.requestPermission(0)
-            return answer.await()
+            return withTimeoutOrNull(ASK_TIMEOUT_MS) { answer.await() }
         } finally {
             Shizuku.removeRequestPermissionResultListener(listener)
         }
     }
 
-    private suspend fun runHelper(): Boolean {
+    private suspend fun runHelper(): GrantResult {
         val args = Shizuku.UserServiceArgs(ComponentName(context, GrantService::class.java))
             .daemon(false)
             .processNameSuffix("grant")
@@ -80,8 +88,14 @@ class ShizukuSetup(private val context: Context) {
         }
         Shizuku.bindUserService(args, connection)
         try {
-            val helper = withTimeoutOrNull(15_000) { binder.await() } ?: return false
-            return withContext(Dispatchers.IO) { IGrantService.Stub.asInterface(helper).grant() }
+            val helper = withTimeoutOrNull(HELPER_TIMEOUT_MS) { binder.await() } ?: return GrantResult.NO_ANSWER
+            // This call can't be interrupted, so it gets its own scope that we can stop waiting for.
+            val granted = CoroutineScope(Dispatchers.IO).async { IGrantService.Stub.asInterface(helper).grant() }
+            return when (withTimeoutOrNull(HELPER_TIMEOUT_MS) { granted.await() }) {
+                true -> GrantResult.GRANTED
+                false -> GrantResult.FAILED
+                null -> GrantResult.NO_ANSWER
+            }
         } finally {
             // Also stops the helper process.
             if (Shizuku.pingBinder()) Shizuku.unbindUserService(args, connection, true)
