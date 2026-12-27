@@ -34,7 +34,7 @@ adb shell pm grant app.devblink android.permission.WRITE_SECURE_SETTINGS
 
 **On the phone, with [Shizuku](https://shizuku.rikka.app/):** install Shizuku and start it, then tap **Grant with Shizuku** in DevBlink. You can remove Shizuku afterwards.
 
-Then swipe down, tap the edit icon, and drag **Developer options** into your tiles. On Android 13 and newer, the app has a button for this.
+Then tap **Add to dropdown** to put the tile in Quick Settings. If your phone doesn't allow that, swipe down, tap the edit icon, and drag **Developer options** into your tiles.
 
 **Xiaomi phones:** first turn on **Install via USB** and **USB debugging (Security settings)** in developer options. You can turn the second one off again after setup.
 
@@ -44,6 +44,7 @@ Then swipe down, tap the edit icon, and drag **Developer options** into your til
 |---|---|
 | `DeveloperMode.kt` | Reads and changes the setting |
 | `BlinkTileService.kt` | Quick Settings tile |
+| `QuickSettingsTile.kt` | Adds the tile to the dropdown |
 | `MainActivity.kt`, `MainScreen.kt` | App screen with the switch |
 | `SetupScreen.kt`, `ShizukuSetup.kt`, `GrantService.kt` | One-time permission setup |
 
