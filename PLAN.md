@@ -10,17 +10,21 @@ The tile and the switch in the app both flip one system setting, `development_se
 - **1.1** added guided setup with Shizuku.
 - **1.2** removed the timer, modes, notification and restart recovery. A plain on/off toggle is what was needed.
 - **1.3** added the "Add to dropdown" button.
+- **1.4** adds the tile automatically the first time, and keeps the button.
 
 ## Decisions
 - **Kotlin and Jetpack Compose**, because almost everything here is an Android system API.
 - **Never touch debugging**, because that ends the adb session.
 - **Turning developer options on needs an unlocked phone.** Turning them off doesn't.
 - **Adding the tile:** Android 13 and up use the system pop-up. Older versions have none, so DevBlink edits the tile list directly and checks that the change stayed.
+- **The tile is added automatically only once**, so removing it is respected.
 - **Shizuku runs one fixed command** (`pm grant` for DevBlink's own permission) and stops. It isn't needed after setup.
 - **No accessibility service, background service or internet permission.**
 - **Android 11 (API 30) and up.**
 
 ## Git
 - `main` always builds.
-- Each change gets a `feature/...` branch, merged when it works.
+- New work goes on a `feature/<name>` branch.
+- Fixes go on a `bugfix/<name>` branch.
+- Every branch is merged into `main` through a pull request, with a merge commit, once it works.
 - Commits are small and say what changed.

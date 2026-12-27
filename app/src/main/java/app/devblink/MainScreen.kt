@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,6 +22,8 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.withResumed
 
 @Composable
 fun MainScreen(on: Boolean, failed: Boolean, onToggle: (Boolean) -> Unit) {
@@ -45,7 +48,13 @@ fun MainScreen(on: Boolean, failed: Boolean, onToggle: (Boolean) -> Unit) {
 private fun AddTileButton() {
     val context = LocalContext.current
     val tile = remember { QuickSettingsTile(context) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     var added by remember { mutableStateOf<Boolean?>(null) }
+
+    // Android only shows its "Add tile" pop-up for an app that is on screen.
+    LaunchedEffect(tile) {
+        lifecycle.withResumed { tile.addOnce { added = it } }
+    }
 
     Button({ tile.add { added = it } }, Modifier.fillMaxWidth()) { Text("Add to dropdown") }
     when (added) {
