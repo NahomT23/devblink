@@ -61,6 +61,7 @@ private fun DevBlinkScreen() {
     var on by remember { mutableStateOf(developerMode.isOn) }
     var shizukuState by remember { mutableStateOf(shizuku.state()) }
     var failed by remember { mutableStateOf(false) }
+    var together by remember { mutableStateOf(developerMode.together) }
 
     // These can change from the tile, Settings, Shizuku or adb, so keep checking while visible.
     LaunchedEffect(lifecycle) {
@@ -80,10 +81,19 @@ private fun DevBlinkScreen() {
     ) {
         Text("DevBlink", style = MaterialTheme.typography.headlineLarge)
         if (hasPermission) {
-            MainScreen(on, failed) {
-                failed = !developerMode.set(it)
-                on = developerMode.isOn
-            }
+            MainScreen(
+                on = on,
+                failed = failed,
+                together = together,
+                onToggle = {
+                    failed = !developerMode.set(it)
+                    on = developerMode.isOn
+                },
+                onTogetherChange = {
+                    together = it
+                    developerMode.together = it
+                },
+            )
         } else {
             SetupScreen(shizuku, shizukuState)
         }
