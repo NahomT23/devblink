@@ -1,4 +1,4 @@
 <resources>
     <string name="app_name">DevBlink</string>
-    <string name="tile_label">Developer mode</string>
+    <string name="tile_label">Developer options</string>
 </resources>

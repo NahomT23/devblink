@@ -32,19 +32,18 @@ private const val GRANT_COMMAND =
 
 /** Shown until DevBlink has its permission. The caller swaps it out as soon as that happens. */
 @Composable
-fun SetupScreen(shizuku: ShizukuState) {
+fun SetupScreen(shizuku: ShizukuSetup, state: ShizukuState) {
     Text(
         "DevBlink needs one permission to switch developer options off and on. " +
             "Android has no pop-up for it, so choose one of these ways. You only do this once.",
     )
-    ShizukuCard(shizuku)
+    ShizukuCard(shizuku, state)
     ComputerCard()
 }
 
 @Composable
-private fun ShizukuCard(state: ShizukuState) {
+private fun ShizukuCard(setup: ShizukuSetup, state: ShizukuState) {
     val context = LocalContext.current
-    val setup = context.devBlink.shizuku
     val scope = rememberCoroutineScope()
     var working by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<GrantResult?>(null) }
@@ -73,7 +72,7 @@ private fun ShizukuCard(state: ShizukuState) {
                 enabled = !working,
             ) { Text(if (working) "Waiting for Shizuku" else "Grant with Shizuku") }
         } else {
-            Button({ context.openShizuku() }) {
+            Button({ context.openShizuku(setup) }) {
                 Text(if (state == ShizukuState.NOT_INSTALLED) "Get Shizuku" else "Open Shizuku")
             }
         }
@@ -86,9 +85,9 @@ private fun ShizukuCard(state: ShizukuState) {
     }
 }
 
-private fun Context.openShizuku() {
+private fun Context.openShizuku(setup: ShizukuSetup) {
     try {
-        startActivity(devBlink.shizuku.openIntent())
+        startActivity(setup.openIntent())
     } catch (_: ActivityNotFoundException) {
         // No browser to show the download page. The computer option is still on screen.
     }
@@ -110,7 +109,7 @@ private fun ComputerCard() {
 }
 
 @Composable
-fun TitledCard(title: String, content: @Composable ColumnScope.() -> Unit) {
+private fun TitledCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(title, style = MaterialTheme.typography.titleLarge)
